@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}{{ quiz.title }}{% endblock %}
+
+{% block content %}
+<header class="masthead">
+  <a class="brand" href="{{ url_for('dashboard') }}"><span>QC</span>QuizCraft</a>
+  <nav><a href="{{ url_for('dashboard') }}">Studio</a></nav>
+</header>
+
+<main class="quiz-hero" style="--hero-image: url('{{ quiz.cover }}')" data-reveal>
+  <p class="sponsor">{{ quiz.category }} / {{ quiz.level }}</p>
+  <h1>{{ quiz.title }}</h1>
+  <p>{{ quiz.description }}</p>
+</main>
+
+<form method="post" class="quiz-form">
+  {% for question in quiz.questions %}
+    {% set outer = loop.index0 %}
+    <section class="question-card" data-reveal>
+      <span>Question {{ loop.index }} / {{ quiz.questions|length }}</span>
+      <h2>{{ question.prompt }}</h2>
+      <div class="option-grid">
+        {% for option in question.options %}
+          <label>
+            <input type="radio" name="q{{ outer }}" value="{{ option }}" required>
+            <b>{{ option }}</b>
+          </label>
+        {% endfor %}
+      </div>
+    </section>
+  {% endfor %}
+  <button class="submit-quiz primary-btn" type="submit">Finish trail</button>
+</form>
+{% endblock %}

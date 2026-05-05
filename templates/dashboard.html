@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+
+{% block title %}QuizCraft Studio{% endblock %}
+
+{% block content %}
+<header class="masthead">
+  <a class="brand" href="{{ url_for('dashboard') }}"><span>QC</span>QuizCraft</a>
+  <nav>
+    <a href="#create">Create</a>
+    <a href="#quizzes">Quizzes</a>
+    <a href="#results">Results</a>
+    <form method="post" action="{{ url_for('logout') }}"><button class="ghost-btn" type="submit">Logout</button></form>
+  </nav>
+</header>
+
+<main class="studio-hero" style="--hero-image: url('https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1800&q=80')" data-reveal>
+  <div>
+    <p class="sponsor">Welcome, {{ user.name }}</p>
+    <h1>Your quiz atlas is ready.</h1>
+    <p>Create quiz journeys, launch them as scenic chapters, and keep result trails for every attempt.</p>
+  </div>
+  <aside class="stat-board">
+    <article><span>Quizzes</span><strong>{{ quizzes|length }}</strong></article>
+    <article><span>Questions</span><strong>{{ total_questions }}</strong></article>
+    <article><span>Best score</span><strong>{{ best_score }}%</strong></article>
+  </aside>
+</main>
+
+<section class="chapter-strip compact">
+  {% for chapter in chapters %}
+    <article data-reveal>
+      <span>0{{ loop.index }}</span>
+      <h2>{{ chapter.name }}</h2>
+      <p>{{ chapter.copy }}</p>
+    </article>
+  {% endfor %}
+</section>
+
+<section id="create" class="create-panel">
+  <form method="post" action="{{ url_for('create_quiz') }}" class="creator" data-reveal>
+    <p class="sponsor">Create a new route</p>
+    <h2>Build a quiz from text.</h2>
+    <label>Title <input name="title" placeholder="Indian Cinema Challenge" required></label>
+    <div class="field-row">
+      <label>Category <input name="category" placeholder="Movies, Coding, GK..." required></label>
+      <label>Level
+        <select name="level">
+          <option>Easy</option>
+          <option selected>Medium</option>
+          <option>Hard</option>
+        </select>
+      </label>
+    </div>
+    <label>Description <input name="description" placeholder="A short cinematic quiz about..."></label>
+    <label>Cover image URL <input name="cover" placeholder="https://images.unsplash.com/..."></label>
+    <label>Questions
+      <textarea name="questions" placeholder="Question text here&#10;Option A | Option B | Option C | Option D&#10;Answer: Option A&#10;&#10;Second question here&#10;One | Two | Three | Four&#10;Answer: Three"></textarea>
+    </label>
+    <button class="primary-btn" type="submit">Craft quiz</button>
+  </form>
+  <aside class="format-guide" data-reveal>
+    <p class="sponsor">Question format</p>
+    <h2>One blank line between questions.</h2>
+    <p>Line 1 is the question. Line 2 is options separated by `|`. Line 3 is the answer.</p>
+    <div class="sample-block">Capital of Japan?<br>Tokyo | Seoul | Kyoto | Beijing<br>Answer: Tokyo</div>
+  </aside>
+</section>
+
+<section id="quizzes" class="story-library">
+  <div class="section-heading" data-reveal>
+    <p class="sponsor">Quiz collection</p>
+    <h2>Playable islands in your library.</h2>
+  </div>
+  <div class="feature-grid">
+    {% for quiz in quizzes %}
+      <article class="feature-card" style="--cover: url('{{ quiz.cover }}')" data-reveal>
+        <div>
+          <span>{{ quiz.category }} / {{ quiz.level }} / {{ quiz.questions|length }} questions</span>
+          <h3>{{ quiz.title }}</h3>
+          <p>{{ quiz.description }}</p>
+          <div class="card-actions">
+            <a class="primary-btn" href="{{ url_for('take_quiz', quiz_id=quiz.id) }}">Play</a>
+            <form method="post" action="{{ url_for('delete_quiz', quiz_id=quiz.id) }}">
+              <button class="danger-btn" type="submit">Delete</button>
+            </form>
+          </div>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+</section>
+
+<section id="results" class="results-panel">
+  <div class="section-heading" data-reveal>
+    <p class="sponsor">Result atlas</p>
+    <h2>Latest attempts.</h2>
+  </div>
+  <div class="result-grid">
+    {% for result in results[:6] %}
+      <article data-reveal>
+        <span>{{ result.quiz }}</span>
+        <strong>{{ result.score }}%</strong>
+        <p>{{ result.correct }} / {{ result.total }} correct</p>
+      </article>
+    {% else %}
+      <article data-reveal><span>No attempts yet</span><strong>0%</strong><p>Play a quiz and results appear here.</p></article>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

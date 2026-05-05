@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block title %}QuizCraft Login{% endblock %}
+
+{% block content %}
+<header class="masthead">
+  <a class="brand" href="{{ url_for('login') }}"><span>QC</span>QuizCraft</a>
+  <nav>
+    <a href="#chapters">Chapters</a>
+    <a href="#library">Library</a>
+    <a href="#login">Login</a>
+  </nav>
+</header>
+
+<main class="public-hero" style="--hero-image: url('https://images.unsplash.com/photo-1528164344705-47542687000d?auto=format&fit=crop&w=1800&q=80')">
+  <section class="hero-copy" data-reveal>
+    <p class="sponsor">Story-led quiz studio</p>
+    <h1>Craft quizzes that feel like journeys.</h1>
+    <p>Build immersive quizzes with editorial chapters, cinematic cards, and result pages that learners actually want to finish.</p>
+  </section>
+  <section id="login" class="auth-panel" data-reveal>
+    <p class="sponsor">Access QuizCraft</p>
+    <h2>{{ "Create account" if mode == "register" else "Login" }}</h2>
+    {% if message %}
+      <p class="message">{{ message }}</p>
+    {% endif %}
+    <form method="post" class="auth-form">
+      <input type="hidden" name="mode" value="{{ mode }}">
+      {% if mode == "register" %}
+        <label>Name <input name="name" placeholder="Sai Vardhan" autocomplete="name"></label>
+      {% endif %}
+      <label>Email <input type="email" name="email" placeholder="you@example.com" autocomplete="email"></label>
+      <label>Password <input type="password" name="password" placeholder="Demo password" autocomplete="current-password"></label>
+      <button class="primary-btn" type="submit">{{ "Start crafting" if mode == "register" else "Enter studio" }}</button>
+    </form>
+    <a class="mode-link" href="{{ url_for('login') }}?mode={{ 'login' if mode == 'register' else 'register' }}">
+      {{ "Already have an account?" if mode == "register" else "Need an account?" }}
+    </a>
+  </section>
+</main>
+
+<section id="chapters" class="chapter-strip">
+  {% for chapter in chapters %}
+    <article data-reveal>
+      <span>0{{ loop.index }}</span>
+      <h2>{{ chapter.name }}</h2>
+      <p>{{ chapter.copy }}</p>
+    </article>
+  {% endfor %}
+</section>
+
+<section id="library" class="story-library">
+  <div class="section-heading" data-reveal>
+    <p class="sponsor">Featured routes</p>
+    <h2>Start from a crafted quiz island.</h2>
+  </div>
+  <div class="feature-grid">
+    {% for quiz in quizzes %}
+      <article class="feature-card" style="--cover: url('{{ quiz.cover }}')" data-reveal>
+        <div>
+          <span>{{ quiz.category }} / {{ quiz.level }}</span>
+          <h3>{{ quiz.title }}</h3>
+          <p>{{ quiz.description }}</p>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

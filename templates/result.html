@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block title %}Quiz Result{% endblock %}
+
+{% block content %}
+<header class="masthead">
+  <a class="brand" href="{{ url_for('dashboard') }}"><span>QC</span>QuizCraft</a>
+  <nav><a href="{{ url_for('dashboard') }}">Studio</a><a href="{{ url_for('take_quiz', quiz_id=quiz.id) }}">Retry</a></nav>
+</header>
+
+<main class="result-hero" data-reveal>
+  <p class="sponsor">{{ quiz.title }}</p>
+  <h1>{{ result.score }}%</h1>
+  <p>You scored {{ result.correct }} out of {{ result.total }}.</p>
+</main>
+
+<section class="review-list">
+  {% for item in result.review %}
+    <article class="{{ 'correct' if item.ok else 'wrong' }}" data-reveal>
+      <span>{{ "Correct" if item.ok else "Review" }}</span>
+      <h2>{{ item.prompt }}</h2>
+      <p>Your answer: {{ item.selected or "Not answered" }}</p>
+      <strong>Correct answer: {{ item.answer }}</strong>
+    </article>
+  {% endfor %}
+</section>
+{% endblock %}
